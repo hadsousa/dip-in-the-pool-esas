@@ -103,3 +103,33 @@ a[href^="#ftnt"]:hover {
 .sortable-ghost {
     opacity: 0.4;
 }
+
+/* Default behavior for mobile (Small screens) */
+.story-img-wrap {
+    width: 85%;
+    height: auto;
+    display: block;
+    margin: 1.5rem auto;
+    /* Centers the image with top/bottom spacing */
+    border-radius: 0.5rem;
+    /* Optional: gives it nice rounded corners */
+}
+
+/* Behavior for tablets and desktops (768px and wider) */
+@media (min-width: 768px) {
+    .story-img-wrap {
+        width: 30dvw;
+        /* Adjust this to how wide you want it on big screens */
+        float: left;
+        /* Floats the image left so text wraps around the right */
+        margin: 0.5rem 1.5rem 1rem 0;
+        /* Spacing: Top Right Bottom Left */
+    }
+
+    /* If you want an image to float right instead, you can create a modifier class */
+    .story-img-wrap.float-right {
+        float: right;
+        margin: 0.5rem 0 1rem 1.5rem;
+        /* Moves the spacing to the left side */
+    }
+}
