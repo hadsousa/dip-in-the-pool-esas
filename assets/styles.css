@@ -5,10 +5,6 @@ body {
 
 /* Reading container styling */
 .reading-container {
-    max-width: 80dvw;
-    /* Optimal reading width */
-    margin: auto;
-    padding: 2rem 1rem;
     font-size: 1.1rem;
     /* Base size */
     line-height: 1.6;
