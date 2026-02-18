@@ -1,69 +1,80 @@
+
 document.addEventListener('DOMContentLoaded', function () {
-    // 1. Define the IDs of your story parts
-    // Make sure these match the IDs in your HTML exactly!
-    const partIds = ['part1', 'part2', 'part3', 'part4', 'part5'];
+    // 1. Array of your 8 new page IDs
+    const partIds = ['page1', 'page2', 'page3', 'page4', 'page5', 'page6', 'page7', 'page8'];
 
-    // 2. Initialize the view
-    partIds.forEach((id, index) => {
-        const partElement = document.getElementById(id);
-        if (!partElement) return; // Skip if ID not found
+    // 2. Check for saved progress (default to 0 if none exist)
+    let savedIndex = localStorage.getItem('readingProgress');
+    let startingIndex = savedIndex ? parseInt(savedIndex) : 0;
 
-        // Hide all parts except the first one (index 0)
-        if (index !== 0) {
-            partElement.style.display = 'none';
-        }
+    // 3. Load the initial page WITHOUT scrolling
+    showPage(startingIndex, false);
 
-        // 3. Create the Navigation Container
-        const navContainer = document.createElement('div');
-        // 'd-flex' enables flexbox
-        // 'mt-5' adds margin top
-        // 'mb-3' adds margin bottom
-        navContainer.className = "d-flex align-items-center mt-5 mb-3";
+    // 4. Main function to switch pages and render buttons dynamically
+    function showPage(index, doScroll = true) {
+        // Failsafe: keep index within bounds
+        if (index < 0 || index >= partIds.length) return;
 
-        // 4. Create "Previous" Button (for parts 2, 3, 4, 5)
-        if (index > 0) {
-            const prevBtn = document.createElement('button');
-            prevBtn.className = "btn btn-outline-secondary";
-            prevBtn.innerHTML = '<i class="bi bi-arrow-left me-2"></i>Previous';
-            prevBtn.onclick = () => switchPart(index, index - 1);
-            navContainer.appendChild(prevBtn);
+        partIds.forEach((id, i) => {
+            const partElement = document.getElementById(id);
+            if (!partElement) return;
 
-            // Push the Next button to the far right
-            navContainer.classList.add('justify-content-between');
-        } else {
-            // If first page, align the single button to the right
-            navContainer.classList.add('justify-content-end');
-        }
+            if (i === index) {
+                // SHOW current page
+                partElement.style.display = 'block';
 
-        // 5. Create "Continue" Button (for parts 1, 2, 3, 4)
-        if (index < partIds.length - 1) {
-            const nextBtn = document.createElement('button');
-            nextBtn.className = "btn btn-primary";
-            nextBtn.innerHTML = 'Continue <i class="bi bi-arrow-right ms-2"></i>';
-            nextBtn.onclick = () => switchPart(index, index + 1);
-            navContainer.appendChild(nextBtn);
-        }
+                // Clean up any previously created pagination inside this part
+                const existingNav = partElement.querySelector('.dynamic-pagination');
+                if (existingNav) existingNav.remove();
 
-        // Append the buttons to the bottom of the current part
-        partElement.appendChild(navContainer);
-    });
+                // Create the new navigation container (centered, with a small gap between buttons)
+                const navContainer = document.createElement('div');
+                navContainer.className = "d-flex justify-content-center gap-2 mt-5 mb-4 dynamic-pagination";
 
-    // 6. Function to switch between parts
-    function switchPart(currentIndex, targetIndex) {
-        const currentPart = document.getElementById(partIds[currentIndex]);
-        const targetPart = document.getElementById(partIds[targetIndex]);
+                // --- PREVIOUS BUTTON (Outline) ---
+                if (index > 0) {
+                    const prevBtn = document.createElement('button');
+                    prevBtn.className = "btn btn-outline-primary btn-sm px-3";
+                    prevBtn.innerText = index; // e.g., If current is page 2 (index 1), previous is "1"
+                    prevBtn.onclick = () => showPage(index - 1, true);
+                    navContainer.appendChild(prevBtn);
+                }
 
-        if (currentPart && targetPart) {
-            // Hide current
-            currentPart.style.display = 'none';
-            // Show target
-            targetPart.style.display = 'block';
+                // --- CURRENT BUTTON (Primary color & Disabled) ---
+                const currBtn = document.createElement('button');
+                currBtn.className = "btn btn-primary btn-sm px-3";
+                currBtn.innerText = index + 1; // 0-based index + 1
+                currBtn.disabled = true;
+                navContainer.appendChild(currBtn);
 
-            // Scroll smoothly back to the top of the story title
-            // giving the user a fresh start on the new section
+                // --- NEXT BUTTON (Outline) ---
+                if (index < partIds.length - 1) {
+                    const nextBtn = document.createElement('button');
+                    nextBtn.className = "btn btn-outline-primary btn-sm px-3";
+                    nextBtn.innerText = index + 2; // e.g., If current is page 2, next is "3"
+                    nextBtn.onclick = () => showPage(index + 1, true);
+                    navContainer.appendChild(nextBtn);
+                }
+
+                // Add the buttons to the bottom of the visible page
+                partElement.appendChild(navContainer);
+
+            } else {
+                // HIDE all other pages
+                partElement.style.display = 'none';
+            }
+        });
+
+        // 5. Save the user's progress
+        localStorage.setItem('readingProgress', index);
+
+        // 6. Smoothly scroll to the top ONLY when a button is clicked
+        if (doScroll) {
             const titleElement = document.getElementById('story-title');
             if (titleElement) {
                 titleElement.scrollIntoView({ behavior: 'smooth' });
+            } else {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
             }
         }
     }
