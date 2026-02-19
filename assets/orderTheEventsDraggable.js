@@ -10,7 +10,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const totalDisplay = document.getElementById("total");
     const triesDisplay = document.getElementById("tries");
 
-    const correctOrder = ["e", "b", "g", "d", "c", "f", "a", "h"];
+    const correctOrder = ["a", "b", "c", "d", "e", "f", "g"];
     let attempts = 0;
 
     const sortable = new Sortable(sentenceList, {
